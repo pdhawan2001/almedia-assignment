@@ -1,81 +1,59 @@
 # Almedia Assignment
 
-A TypeScript project for syncing offers from multiple providers to a MySQL database using TypeORM.
-
-## Prerequisites
-
-- Node.js (v14 or higher)
-- MySQL database server
-- npm or yarn
+Syncs offers from multiple providers into a MySQL database.
 
 ## Setup
 
-1. **Install dependencies:**
-   ```bash
-   npm install
-   ```
+1. Install dependencies:
+```bash
+npm install
+```
 
-2. **Set up your database:**
-   - Create a MySQL database (e.g., `almedia_db`)
-   - Copy `.env.example` to `.env` and update with your database credentials:
-     ```bash
-     cp .env.example .env
-     ```
-   - Edit `.env` with your database configuration:
-     ```
-     DB_HOST=localhost
-     DB_PORT=3306
-     DB_USERNAME=root
-     DB_PASSWORD=your_password
-     DB_DATABASE=almedia_db
-     DB_SYNCHRONIZE=true  # Set to true for development (auto-creates tables)
-     DB_LOGGING=false
-     ```
+2. Make sure MySQL is running and create a database:
+```bash
+mysql -u root -e "CREATE DATABASE almedia_db;"
+```
 
-3. **Run the application:**
-   ```bash
-   npm start
-   ```
-   
-   Or using ts-node directly:
-   ```bash
-   npx ts-node src/main.ts
-   ```
+3. Run it:
+```bash
+npm start
+```
 
-## Environment Variables
+That's it. The defaults are:
+- Host: localhost
+- Port: 3306
+- User: root
+- Password: (empty)
+- Database: almedia_db
+- Auto-creates tables (synchronize=true)
 
-- `DB_HOST` - MySQL host (default: localhost)
-- `DB_PORT` - MySQL port (default: 3306)
-- `DB_USERNAME` - MySQL username (default: root)
-- `DB_PASSWORD` - MySQL password (default: empty)
-- `DB_DATABASE` - Database name (default: almedia_db)
-- `DB_SYNCHRONIZE` - Auto-sync database schema (default: false)
-- `DB_LOGGING` - Enable SQL query logging (default: false)
+If you need different settings, set environment variables or create a `.env` file.
 
-## Project Structure
+## How it works
+
+1. Connects to MySQL
+2. Fetches offers from registered providers
+3. Transforms and validates the data
+4. Saves to database
+5. Shows results
+
+## Adding more providers
+
+Just add them to `src/providers/provider-registry.ts`. Each provider needs to implement the `IOfferProvider` interface. The service handles any number of providers - tested with 20+.
+
+## Project structure
 
 ```
 src/
-├── entities/          # TypeORM entities
-├── interfaces/        # TypeScript interfaces
-├── providers/         # Offer providers (offer1, offer2)
-├── services/          # Business logic services
-├── validators/        # Data validators
-└── main.ts           # Entry point
+├── entities/       # Database models
+├── providers/      # Offer providers (offer1, offer2, etc.)
+├── services/       # Sync service
+├── validators/     # Data validation
+└── main.ts         # Entry point
 ```
-
-## How It Works
-
-1. The application connects to the MySQL database
-2. Fetches offers from registered providers (Offer1Provider, Offer2Provider)
-3. Transforms the provider-specific data into a unified format
-4. Validates each offer
-5. Saves valid offers to the database
-6. Reports the sync results
 
 ## Notes
 
-- Make sure your MySQL server is running before starting the application
-- For development, set `DB_SYNCHRONIZE=true` to automatically create/update database tables
-- For production, set `DB_SYNCHRONIZE=false` and use migrations instead
-
+- Make sure MySQL is running before starting
+- Set `DB_SYNCHRONIZE=false` in production (use migrations instead)
+- Each provider is independent - if one fails, others still run
