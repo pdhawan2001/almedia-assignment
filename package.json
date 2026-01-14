@@ -1,0 +1,33 @@
+{
+  "name": "almedia-assignment",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "ts-node src/main.ts",
+    "dev": "ts-node src/main.ts",
+    "test:scalability": "ts-node src/test-scalability.ts",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pdhawan2001/almedia-assignment.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/pdhawan2001/almedia-assignment/issues"
+  },
+  "homepage": "https://github.com/pdhawan2001/almedia-assignment#readme",
+  "description": "",
+  "dependencies": {
+    "mysql2": "^3.16.0",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^0.3.28"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.7",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}
