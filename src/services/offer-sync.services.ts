@@ -1,14 +1,22 @@
 import { IOfferProvider } from '../interfaces/offer-provider.interface';
 import { OfferValidator } from '../validators/offer.validator';
 import { Offer } from '../entities/offer.entity';
-import { Repository } from 'typeorm'; // Assuming TypeORM is being used
+import { Repository } from 'typeorm';
 
+/**
+ * Service for syncing offers from multiple providers to the database.
+ * Handles fetching, transforming, validating, and saving offers.
+ */
 export class OfferSyncService {
   constructor(
     private readonly offerRepository: Repository<Offer>,
     private readonly providers: IOfferProvider[]
   ) {}
 
+  /**
+   * Syncs offers from all registered providers.
+   * @returns Results object with totals and per-provider stats
+   */
   async syncAllProviders() {
     console.log(`\n🚀 Starting sync for ${this.providers.length} providers\n`);
 
@@ -69,14 +77,25 @@ export class OfferSyncService {
       }
 
       try {
-        // Save to database
-        const offer = this.offerRepository.create({
-          ...offerData,
-          providerName
+        // Check if offer already exists (by slug - unique constraint)
+        const existingOffer = await this.offerRepository.findOne({
+          where: { slug: offerData.slug }
         });
 
-        await this.offerRepository.save(offer);
-        success++;
+        if (existingOffer) {
+          // Update existing offer
+          Object.assign(existingOffer, offerData, { providerName });
+          await this.offerRepository.save(existingOffer);
+          success++;
+        } else {
+          // Create new offer
+          const offer = this.offerRepository.create({
+            ...offerData,
+            providerName
+          });
+          await this.offerRepository.save(offer);
+          success++;
+        }
       } catch (error) {
         console.warn(
           `[${providerName}] ⚠️  Failed to save ${offerData.externalOfferId}:`,

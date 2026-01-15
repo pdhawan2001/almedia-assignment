@@ -1,4 +1,12 @@
+/**
+ * Validates offer data before saving to database.
+ */
 export class OfferValidator {
+    /**
+     * Validates an offer object.
+     * @param offer - The offer object to validate
+     * @returns Validation result with isValid flag and error messages
+     */
     validate(offer: any): { isValid: boolean; errors: string[] } {
       const errors: string[] = [];
   
